@@ -5,10 +5,17 @@ venv/
 # Python
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
+.pytest_cache/
 
-# База данных
+# База данных (SQLite для локальной разработки)
 db.sqlite3
 *.sqlite3
+
+# Данные Docker (если используете bind mount вместо именованных томов)
+postgres_data/
+redis_data/
 
 # Медиа
 media/
@@ -25,6 +32,10 @@ media/
 schema.yml
 openapi.json
 
+# Покрытие тестами
 .coverage
 coverage.txt
 htmlcov/
+
+# Jupyter Notebook (если вдруг используете)
+.ipynb_checkpoints/
