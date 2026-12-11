@@ -26,7 +26,10 @@ Django + Django REST Framework: веб-школа с курсами и урок�
 | django-celery-beat | 2.5+ | Расписание задач (опционально) |
 | Stripe | 7.0+ | Платёжный шлюз |
 | Pillow | 11.0+ | Работа с изображениями |
-| SQLite | 3 | База данных (разработка) |
+| SQLite | 3 | База данных для локальной разработки (без Docker) |
+| PostgreSQL | 16 | База данных для Docker-окружения |
+| Docker / Docker Compose | 24+ | Контейнеризация и оркестрация |
+| psycopg2-binary | 2.9+ | Драйвер PostgreSQL для Django |
 
 ---
 
@@ -35,6 +38,8 @@ Django + Django REST Framework: веб-школа с курсами и урок�
 drf_school/
 ├── manage.py
 ├── requirements.txt
+├── docker-compose.yml        # docker
+├── Dockerfile                # docker 
 ├── .env.example # Пример переменных (без секретов)
 ├── .gitignore # Исключает .env, db.sqlite3, media/, schema.yml
 ├── README.md
@@ -361,6 +366,26 @@ User.objects.filter(is_active=False).count()
 
 ---
 
+## 🐳 Запуск через Docker Compose
+
+### Требования
+- Docker Desktop (Windows/macOS) или Docker + Docker Compose (Linux)
+
+### Шаги
+
+1. **Скопируйте `.env.example` → `.env`** и заполните:
+   ```env
+   SECRET_KEY=...
+   DEBUG=True
+   ALLOWED_HOSTS=127.0.0.1,localhost,web
+   POSTGRES_DB=drf_school
+   POSTGRES_USER=postgres
+   POSTGRES_PASSWORD=your_secure_password
+   REDIS_URL=redis://redis:6379/0
+   EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend
+   DEFAULT_FROM_EMAIL=noreply@drf-school.local
+
+
 ## 🚀 Запуск проекта
 
 ### 1. Клонирование
@@ -436,6 +461,8 @@ python manage.py runserver
 | `db.sqlite3` | Локальная база с данными |
 | `media/` | Загруженные пользователями файлы |
 | `.venv/` | Виртуальное окружение |
+| `postgres_data/` | Данные PostgreSQL (если bind mount) |
+| `redis_data/` | Данные Redis (если bind mount) |
 
 В репозитории **есть** только `.env.example` с примерами переменных без реальных значений.
 ## 🧪 Проверка в Postman
