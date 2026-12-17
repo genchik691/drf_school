@@ -39,10 +39,14 @@ drf_school/
 ├── manage.py
 ├── requirements.txt
 ├── docker-compose.yml        # docker
+├── docker-compose.prod.yml   # docker-server
 ├── Dockerfile                # docker 
 ├── .env.example # Пример переменных (без секретов)
 ├── .gitignore # Исключает .env, db.sqlite3, media/, schema.yml
 ├── README.md
+├── .github/
+│   └── workflows/
+│       └── deploy.yml
 │
 ├── drf_school/ # Настройки проекта
 │ ├── init.py
@@ -373,7 +377,31 @@ User.objects.filter(is_active=False).count()
 docker compose up --build -d
 ````
 > ℹ️ **Первый запуск**: сервис `web` автоматически выполняет `python manage.py migrate` перед стартом сервера (см. `command` в `docker-compose.yml`). Отдельно запускать миграции не нужно. Если хотите применить их вручную — `docker compose exec web python manage.py migrate`.
+
+### Сервисы в `docker-compose.yml`
+
+| Сервис | Образ / сборка | Порт | Том | Назначение |
+|:-------|:---------------|:----:|:----|:-----------|
+| `db` | `postgres:16-alpine` | `expose 5432` | `postgres_data` | База данных |
+| `redis` | `redis:7-alpine` | `expose 6379` | `redis_data` | Брокер Celery |
+| `web` | `build: .` | `8000:8000` | `.:/app` | Django + DRF |
+| `celery_worker` | `build: .` | — | `.:/app` | Выполнение задач |
+| `celery_beat` | `build: .` | — | `.:/app` | Расписание задач |
+
+> `db` и `redis` используют `expose`, а не `ports` — внешнее подключение к ним не планируется. Данные сохраняются в именованных томах `postgres_data` и `redis_data`.
+
+### Остановка и логи
+
+```bash
+docker compose down          # остановить контейнеры
+docker compose down -v       # остановить + удалить тома (данные БД и Redis)
+
+docker compose logs -f web
+docker compose logs -f celery_worker
+docker compose logs -f celery_beat
+```
 ### Требования
+
 - Docker Desktop (Windows/macOS) или Docker + Docker Compose (Linux)
 
 ### Шаги
@@ -390,6 +418,39 @@ docker compose up --build -d
    EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend
    DEFAULT_FROM_EMAIL=noreply@drf-school.local
 
+---
+
+## ⚙️ CI/CD (GitHub Actions)
+
+### Что делает workflow
+
+Файл `.github/workflows/deploy.yml` автоматически запускается при `push` в `main`/`develop` и при `pull_request` в `main`.
+
+| Job | Что делает | Когда запускается |
+|:----|:-----------|:------------------|
+| `test` | Устанавливает зависимости, запускает `pytest` | Всегда |
+| `lint` | Запускает `ruff check .` | После `test` |
+| `build-and-push` | Собирает Docker-образ, пушит в GHCR | После `lint`, только `main` |
+| `deploy` | Подключается по SSH, `docker compose pull && up -d` | После `build-and-push`, только `main` |
+
+### Secrets, которые нужно добавить в GitHub
+
+**Settings → Secrets and variables → Actions**:
+
+| Secret | Значение |
+|:-------|:---------|
+| `DEPLOY_HOST` | IP сервера (например, `153.51.186.93`) |
+| `DEPLOY_USER` | Пользователь SSH (например, `gench-admin`) |
+| `DEPLOY_SSH_KEY` | Приватный SSH-ключ (весь текст `id_ed25519`) |
+| `SECRET_KEY` | Django SECRET_KEY |
+| `TELEGRAM_BOT_TOKEN` | Токен Telegram-бота (если используется) |
+
+### Как это работает
+
+1. `push` в `main` → запускается `test` → `lint` → `build-and-push` → `deploy`.
+2. Если тесты упали — `lint` и `deploy` **не выполняются** (pipeline останавливается).
+3. `build-and-push` собирает образ и пушит в `ghcr.io/<username>/drf_school:latest`.
+4. `deploy` подключается к серверу, делает `docker compose pull && up -d`.
 
 ## 🚀 Запуск проекта
 
@@ -470,6 +531,8 @@ python manage.py runserver
 | `redis_data/` | Данные Redis (если bind mount) |
 
 В репозитории **есть** только `.env.example` с примерами переменных без реальных значений.
+> ⚠️ **Секреты в GitHub Actions** хранятся в **Settings → Secrets and variables → Actions** и не отображаются в логах. Не коммитьте `.env` и не передавайте секреты в `environment` workflow в открытом виде.
+
 ## 🧪 Проверка в Postman
 
 Получить токен
