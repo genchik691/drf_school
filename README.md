@@ -281,6 +281,8 @@ drf_school/
 
 ## ⚙️ Celery, Redis и фоновые задачи
 
+> ℹ️ **Celery Beat** использует планировщик `django_celery_beat` (`CELERY_BEAT_SCHEDULER = "django_celery_beat.schedulers:DatabaseScheduler"`). Расписание хранится в БД и доступно для редактирования в админке (`Periodic tasks`). При первом запуске выполните `python manage.py migrate` — таблицы планировщика создадутся автоматически.
+
 ### Что реализовано
 
 | Задача | Где | Описание |
@@ -367,7 +369,10 @@ User.objects.filter(is_active=False).count()
 ---
 
 ## 🐳 Запуск через Docker Compose
-
+````
+docker compose up --build -d
+````
+> ℹ️ **Первый запуск**: сервис `web` автоматически выполняет `python manage.py migrate` перед стартом сервера (см. `command` в `docker-compose.yml`). Отдельно запускать миграции не нужно. Если хотите применить их вручную — `docker compose exec web python manage.py migrate`.
 ### Требования
 - Docker Desktop (Windows/macOS) или Docker + Docker Compose (Linux)
 
