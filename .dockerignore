@@ -1,0 +1,44 @@
+# Git
+.git
+.gitignore
+
+# Виртуальное окружение
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Переменные окружения (секреты!)
+.env
+.env.local
+
+# Локальная БД
+db.sqlite3
+*.sqlite3
+
+# Медиа (загружается пользователями)
+media/
+
+# IDE
+.idea/
+.vscode/
+
+# Артефакты
+.coverage
+coverage.txt
+htmlcov/
+schema.yml
+openapi.json
+
+# Документация (не нужна в образе)
+README.md
+docs/
+
+# Docker-файлы (не нужны внутри образа)
+docker-compose.yml
+Dockerfile
