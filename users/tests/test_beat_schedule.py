@@ -1,6 +1,8 @@
 # users/tests/test_beat_schedule.py
 from django.test import TestCase
+
 from drf_school.celery import app
+
 
 class BeatScheduleTest(TestCase):
     def test_deactivate_task_in_schedule(self):

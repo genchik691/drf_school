@@ -18,7 +18,11 @@ def create_stripe_price(product_id: str, amount: int) -> stripe.Price:
     )
 
 
-def create_stripe_session(price_id: str, success_url: str, cancel_url: str) -> stripe.checkout.Session:
+def create_stripe_session(
+    price_id: str,
+    success_url: str,
+    cancel_url: str,
+) -> stripe.checkout.Session:
     return stripe.checkout.Session.create(
         line_items=[{"price": price_id, "quantity": 1}],
         mode="payment",

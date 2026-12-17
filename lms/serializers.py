@@ -1,5 +1,6 @@
 # lms/serializers.py
 from rest_framework import serializers
+
 from .models import Course, Lesson
 from .validators import validate_youtube_url
 

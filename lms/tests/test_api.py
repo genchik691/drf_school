@@ -1,8 +1,9 @@
 # lms/tests.py
 from django.test import TestCase
 from rest_framework.test import APIClient
-from users.models import User
+
 from lms.models import Course, Lesson
+from users.models import User
 
 
 class PermissionsTest(TestCase):
