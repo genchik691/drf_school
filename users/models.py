@@ -10,8 +10,8 @@ class User(AbstractBaseUser, PermissionsMixin):
     """Кастомный пользователь с авторизацией по email."""
 
     email = models.EmailField(unique=True, verbose_name="Email")
-    phone = models.CharField(max_length=20, blank=True, null=True, verbose_name="Телефон")
-    city = models.CharField(max_length=100, blank=True, null=True, verbose_name="Город")
+    phone = models.CharField(max_length=20, blank=True, default="", verbose_name="Телефон")
+    city = models.CharField(max_length=100, blank=True, default="", verbose_name="Город")
     avatar = models.ImageField(
         upload_to="avatars/", blank=True, null=True, verbose_name="Аватар"
     )
@@ -88,12 +88,12 @@ class Payment(models.Model):
     )
 
     # Stripe
-    stripe_product_id = models.CharField(max_length=255, blank=True, null=True)
-    stripe_price_id = models.CharField(max_length=255, blank=True, null=True)
+    stripe_product_id = models.CharField(max_length=255, blank=True, default="")
+    stripe_price_id = models.CharField(max_length=255, blank=True, default="")
     stripe_session_id = models.CharField(
         max_length=255, blank=True, null=True, unique=True, db_index=True
     )
-    payment_url = models.URLField(blank=True, null=True)
+    payment_url = models.URLField(blank=True, default="")
 
     class Meta:
         verbose_name = "Платёж"

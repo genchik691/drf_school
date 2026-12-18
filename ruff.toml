@@ -1,0 +1,12 @@
+﻿line-length = 100
+target-version = "py312"
+
+[lint]
+select = ["E", "F", "I", "UP", "B", "DJ"]
+ignore = ["RUF012"]
+
+[lint.per-file-ignores]
+"*/migrations/*" = ["E501", "RUF012"]
+"**/tests/**" = ["E501", "RUF059"]
+"lms/tasks.py" = ["BLE001", "B904"]
+"manage.py" = ["EXE001"]

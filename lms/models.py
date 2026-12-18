@@ -1,12 +1,12 @@
 # lms/models.py
-from django.db import models
 from django.conf import settings
+from django.db import models
 
 
 class Course(models.Model):
     title = models.CharField(max_length=255, verbose_name='Название')
     preview = models.ImageField(upload_to='courses/', blank=True, null=True)
-    description = models.TextField(blank=True, null=True)
+    description = models.TextField(blank=True, default="")
     owner = models.ForeignKey(  # ✅
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -58,9 +58,9 @@ class Subscription(models.Model):
 
 class Lesson(models.Model):
     title = models.CharField(max_length=255, verbose_name='Название')
-    description = models.TextField(blank=True, null=True)
+    description = models.TextField(blank=True, default="")
     preview = models.ImageField(upload_to='lessons/', blank=True, null=True)
-    video_link = models.URLField(blank=True, null=True)
+    video_link = models.URLField(blank=True, default="")
     course = models.ForeignKey(
         Course, on_delete=models.CASCADE,
         related_name='lessons', verbose_name='Курс'

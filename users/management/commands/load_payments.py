@@ -1,7 +1,8 @@
 # users/management/commands/load_payments.py
 from django.core.management.base import BaseCommand
-from users.models import User, Payment
+
 from lms.models import Course, Lesson
+from users.models import Payment, User
 
 
 class Command(BaseCommand):
